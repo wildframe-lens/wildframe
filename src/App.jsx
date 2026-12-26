@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
+import { enablePush, notifyNewPhoto } from './pushNotifications'
 import { supabase, isSupabaseConfigured } from './supabaseClient'
 import { Camera, Leaf, LockKeyhole, LogOut, Upload, X, Trash2, ArrowDownToLine, Share2, Images, Menu, Instagram, Save, Flower, BarChart3, Users, Eye, TrendingUp } from 'lucide-react'
 
@@ -8,6 +9,11 @@ const DEFAULT_INSTAGRAM_URL = 'https://www.instagram.com/hex.satyam/'
 const allowedTypes = ['image/jpeg', 'image/png', 'image/webp']
 
 function App() {
+  const [pushStatus, setPushStatus] = useState('')
+  async function handleEnablePush() {
+    try { await enablePush(); setPushStatus('Notifications enabled') }
+    catch (err) { setPushStatus(err.message || 'Could not enable notifications') }
+  }
   const [photos, setPhotos] = useState([])
   const [session, setSession] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -399,22 +405,24 @@ function App() {
       return setError(`Upload failed: ${storageError.message}`)
     }
 
-    const { error: rowError } = await supabase.from('photos').insert({
+    const { data: newPhoto, error: rowError } = await supabase.from('photos').insert({
       caption: caption.trim() || 'A moment in nature',
       file_path: path
-    })
+    }).select('id').single()
     if (rowError) {
       await supabase.storage.from(BUCKET).remove([path])
       setBusy(false)
       return setError(`Photo Could Not Be Saved: ${rowError.message}`)
     }
 
+    let pushFailed = false
+    try { await notifyNewPhoto(newPhoto.id, session.access_token) } catch { pushFailed = true }
     setFile(null)
     setCaption('')
     e.target.reset()
     await loadPhotos()
     setBusy(false)
-    setNotice('Photo Has Been Uploaded To The Gallery!')
+    setNotice(pushFailed ? 'Photo uploaded, but notification could not be sent.' : 'Photo Has Been Uploaded To The Gallery!')
   }
 
   async function deletePhoto(photo) {
@@ -695,6 +703,8 @@ const marginY = canvas.height * (
           <a href="#gallery" onClick={() => setMobileMenu(false)}>Collection</a>
           <a href="#about" onClick={() => setMobileMenu(false)}>Our story</a>
           <a href="#contact" onClick={() => setMobileMenu(false)}>Leave a note</a>
+          {!isAdmin && <button className="nav-admin" onClick={handleEnablePush} title="Enable new photo notifications">🔔 Notify</button>}
+          {pushStatus && !isAdmin && <small role="status">{pushStatus}</small>}
           {isAdmin ? (
             <button className="nav-admin" onClick={signOut}><LogOut size={15} /> Sign out</button>
           ) : (
