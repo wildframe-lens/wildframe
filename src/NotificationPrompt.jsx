@@ -8,7 +8,16 @@ export default function NotificationPrompt() {
 
   useEffect(() => {
     if (!('Notification' in window)) return
-    if (Notification.permission !== 'default') return
+
+    if (Notification.permission === 'granted') {
+      enablePush().catch(err => {
+        console.error('Notification subscription failed:', err.message)
+      })
+      return
+    }
+
+    if (Notification.permission === 'denied') return
+
     try {
       if (!localStorage.getItem('wildframe-prompt-seen')) {
         setShow(true)
@@ -25,6 +34,8 @@ export default function NotificationPrompt() {
 
   async function allow() {
     setBusy(true)
+    setMessage('')
+
     try {
       await enablePush()
       dismiss()
@@ -74,10 +85,7 @@ export default function NotificationPrompt() {
           ✦ WildFrame
         </div>
 
-        <div style={{
-          fontSize: 44,
-          margin: '20px 0 10px'
-        }}>
+        <div style={{ fontSize: 44, margin: '20px 0 10px' }}>
           🔔
         </div>
 
@@ -98,7 +106,7 @@ export default function NotificationPrompt() {
         </p>
 
         {message && (
-          <p role="status" style={{color: '#ffb4a9'}}>
+          <p role="status" style={{ color: '#ffb4a9' }}>
             {message}
           </p>
         )}
