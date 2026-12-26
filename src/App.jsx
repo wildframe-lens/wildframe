@@ -1,3 +1,4 @@
+import NotificationPrompt from './NotificationPrompt'
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { enablePush, notifyNewPhoto } from './pushNotifications'
 import { supabase, isSupabaseConfigured } from './supabaseClient'
@@ -884,7 +885,8 @@ const marginY = canvas.height * (
       
             <footer className="footer"><div className="footer-top"><a className="brand footer-brand" href="#home"><span className="footer-leaf"><Leaf size={23} /></span><span>wildframe</span></a><p>A field journal for the places that stay with us.</p></div><div className="footer-links"><div><span>FIND YOUR WAY</span><a href="#gallery">The collection</a><a href="#about">Our story</a><a href="#contact">Leave a note</a></div><div><span>FOLLOW THE TRAIL</span>{instagramUrl ? <a className="social-square" href={instagramUrl} target="_blank" rel="noreferrer noopener" aria-label="Open WildFrame Instagram profile"><Instagram size={20} /></a> : <span className="social-square social-square-empty" aria-label="Instagram link not set"><Instagram size={20} /></span>}</div></div><div className="footer-bottom"><span>© 2026 WildFrame · An independent field project</span><a href="#home">Back to the canopy ↑</a></div></footer>
       
-            {showLogin && (
+            {!isAdmin && !loading && <NotificationPrompt />}
+{showLogin && (
               <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setShowLogin(false) }}>
                 <div className="login-modal">
                   <button className="modal-close icon-button" onClick={() => setShowLogin(false)} aria-label="Close login"><X /></button>
