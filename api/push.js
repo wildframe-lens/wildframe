@@ -1,6 +1,4 @@
-import { createRequire } from 'node:module'
-const require = createRequire(import.meta.url)
-const webpush = require('web-push')
+import * as webpush from 'web-push'
 import { createClient } from '@supabase/supabase-js'
 
 function validEndpoint(value) {
