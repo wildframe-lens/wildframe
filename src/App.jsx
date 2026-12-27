@@ -704,7 +704,6 @@ const marginY = canvas.height * (
           <a href="#gallery" onClick={() => setMobileMenu(false)}>Collection</a>
           <a href="#about" onClick={() => setMobileMenu(false)}>Our story</a>
           <a href="#contact" onClick={() => setMobileMenu(false)}>Leave a note</a>
-          {!isAdmin && <button className="nav-admin" onClick={handleEnablePush} title="Enable new photo notifications">🔔 Notify</button>}
           {pushStatus && !isAdmin && <small role="status">{pushStatus}</small>}
           {isAdmin ? (
             <button className="nav-admin" onClick={signOut}><LogOut size={15} /> Sign out</button>
