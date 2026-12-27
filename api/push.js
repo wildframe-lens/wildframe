@@ -84,7 +84,7 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true })
     }
 
-    if (action !== 'notify') {
+    if (action !== 'notify' && action !== 'subscriber_count') {
       return res.status(400).json({
         error: 'Invalid action'
       })
@@ -113,6 +113,16 @@ export default async function handler(req, res) {
         error: 'Admin required'
       })
     }
+
+    if (action === 'subscriber_count') {
+  const { count, error } = await db
+    .from('push_subscriptions')
+    .select('*', { count: 'exact', head: true })
+
+  if (error) throw error
+
+  return res.status(200).json({ count: count ?? 0 })
+}
 
     const { data: photo, error: photoError } = await db
       .from('photos')

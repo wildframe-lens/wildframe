@@ -184,7 +184,33 @@ function App() {
     const popularPhotos = [...counts.entries()]
       .map(([id, views]) => ({ id, views, caption: photoNames.get(id) || `Photo #${id}` }))
       .sort((a, b) => b.views - a.views)
-    setAnalytics({ visitors: visitorIds.size, visits, photoViews: photoRows.length, popularPhotos })
+    let subscribers = 0
+
+try {
+  const response = await fetch('/api/push', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${session?.access_token}`
+    },
+    body: JSON.stringify({ action: 'subscriber_count' })
+  })
+
+  if (!response.ok) throw new Error('Subscriber count failed')
+
+  const result = await response.json()
+  subscribers = result.count ?? 0
+} catch (error) {
+  console.error(error)
+}
+
+setAnalytics({
+  visitors: visitorIds.size,
+  visits,
+  photoViews: photoRows.length,
+  popularPhotos,
+  subscribers
+})
     setAnalyticsLoading(false)
   }
 
@@ -779,11 +805,12 @@ const marginY = canvas.height * (
                       <button className="small-action analytics-refresh" type="button" onClick={loadAnalytics} title="Refresh analytics" aria-label="Refresh analytics"><TrendingUp size={16} /></button>
                     </div>
                     {analyticsError && <div className="message error-message">{analyticsError}</div>}
-                    <div className="analytics-stats">
-                      <div className="analytics-stat"><Users size={18} /><strong>{analyticsLoading ? '…' : analytics.visitors.toLocaleString()}</strong><span>UNIQUE VISITORS</span></div>
-                      <div className="analytics-stat"><TrendingUp size={18} /><strong>{analyticsLoading ? '…' : analytics.visits.toLocaleString()}</strong><span>TOTAL VISITS</span></div>
-                      <div className="analytics-stat"><Eye size={18} /><strong>{analyticsLoading ? '…' : analytics.photoViews.toLocaleString()}</strong><span>PHOTO VIEWS</span></div>
-                    </div>
+                   <div className="analytics-stats">
+                 <div className="analytics-stat"><Users size={18} /><strong>{analyticsLoading ? '…' : analytics.visitors.toLocaleString()}</strong><span>UNIQUE VISITORS</span></div>
+                   <div className="analytics-stat"><TrendingUp size={18} /><strong>{analyticsLoading ? '…' : analytics.visits.toLocaleString()}</strong><span>TOTAL VISITS</span></div>
+                  <div className="analytics-stat"><Eye size={18} /><strong>{analyticsLoading ? '…' : analytics.photoViews.toLocaleString()}</strong><span>PHOTO VIEWS</span></div>
+                   <div className="analytics-stat"><span>🔔</span><strong>{analyticsLoading ? '…' : (analytics.subscribers ?? 0).toLocaleString()}</strong><span>NOTIFICATION SUBSCRIBERS</span></div>
+                   </div>
                     <div className="analytics-popular">
                       <div className="analytics-popular-heading">
                         <h4>Most viewed photographs</h4>

@@ -18,17 +18,10 @@ export default function NotificationPrompt() {
 
     if (Notification.permission === 'denied') return
 
-    try {
-      if (!localStorage.getItem('wildframe-prompt-seen')) {
-        setShow(true)
-      }
-    } catch {}
+    setShow(true)
   }, [])
 
   function dismiss() {
-    try {
-      localStorage.setItem('wildframe-prompt-seen', 'yes')
-    } catch {}
     setShow(false)
   }
 
